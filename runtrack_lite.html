@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>RunTrack Lite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0e;
+  --surface: #141416;
+  --surface2: #1c1c1f;
+  --border: #2a2a2e;
+  --accent: #e8ff47;
+  --accent2: #ff6b35;
+  --text: #f0f0f0;
+  --muted: #666;
+  --muted2: #444;
+  --green: #4ade80;
+  --red: #ff4444;
+  --blue: #60a5fa;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  min-height: 100vh;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ── ONBOARDING ── */
+#screen-onboard {
+  background: var(--bg);
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  gap: 0;
+}
+
+.ob-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  letter-spacing: 6px;
+  color: var(--accent);
+  margin-bottom: 60px;
+  text-transform: uppercase;
+}
+
+.ob-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.ob-sub {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 1px;
+  margin-bottom: 56px;
+  line-height: 1.8;
+}
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.goal-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.goal-btn:hover, .goal-btn.selected {
+  border-color: var(--accent);
+  background: rgba(232,255,71,0.06);
+}
+
+.goal-btn.selected .goal-icon { color: var(--accent); }
+.goal-btn.selected .goal-name { color: var(--accent); }
+
+.goal-icon { font-size: 22px; margin-bottom: 6px; }
+.goal-name { font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+.btn-primary:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(232,255,71,0.3); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+/* ── HOME ── */
+#screen-home {
+  padding: 0;
+}
+
+.home-header {
+  padding: 52px 24px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.home-greeting {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.home-date {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.streak-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 14px;
+  text-align: center;
+}
+
+.streak-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.streak-label {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  display: block;
+}
+
+/* Suggestion card */
+.suggestion-card {
+  margin: 0 16px 16px;
+  background: linear-gradient(135deg, #1a1f0a, #141608);
+  border: 1px solid rgba(232,255,71,0.2);
+  border-radius: 20px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.suggestion-card::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 100px; height: 100px;
+  background: radial-gradient(circle, rgba(232,255,71,0.12), transparent 70%);
+  border-radius: 50%;
+}
+
+.sug-label {
+  font-size: 9px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sug-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.sug-desc {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 16px 16px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.stat-card-label {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.stat-card-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-card-unit {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+/* Weekly bar */
+.week-section {
+  margin: 0 16px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.week-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.week-title {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.week-total {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.week-bars {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 60px;
+}
+
+.day-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.day-bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  min-height: 3px;
+  transition: height 0.5s ease;
+  background: var(--muted2);
+}
+
+.day-bar.has-run { background: var(--accent); }
+.day-bar.today { background: var(--accent2); }
+
+.day-label {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* Start button */
+.start-wrap {
+  padding: 16px;
+  margin-top: auto;
+}
+
+.btn-start {
+  width: 100%;
+  height: 80px;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 20px;
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn-start:hover { transform: scale(1.02); box-shadow: 0 0 40px rgba(232,255,71,0.35); }
+.btn-start:active { transform: scale(0.97); }
+
+.btn-start .run-icon { font-size: 24px; }
+
+/* Bottom nav */
+.bottom-nav {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 0 24px;
+}
+
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  transition: all 0.15s;
+}
+
+.nav-icon { font-size: 20px; }
+.nav-label { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.nav-btn.active .nav-label { color: var(--accent); }
+.nav-btn.active .nav-icon { filter: drop-shadow(0 0 6px var(--accent)); }
+
+/* ── RUNNING SCREEN ── */
+#screen-run {
+  background: #080809;
+  padding: 0;
+  position: relative;
+}
+
+.run-header {
+  padding: 52px 24px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.run-status {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.run-pulse {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.run-time-wrap {
+  text-align: center;
+  padding: 20px 24px 8px;
+}
+
+.run-time {
+  font-family: 'Syne', sans-serif;
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.run-time-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+.run-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 16px;
+}
+
+.run-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.run-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.run-stat-unit {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.run-stat-label {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* Map placeholder */
+.run-map {
+  margin: 0 16px;
+  height: 120px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-path {
+  position: absolute;
+  inset: 0;
+}
+
+.map-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  z-index: 1;
+}
+
+.run-controls {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  margin-top: auto;
+}
+
+.btn-pause {
+  flex: 1;
+  height: 64px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+.btn-stop {
+  flex: 1;
+  height: 64px;
+  background: var(--red);
+  border: none;
+  border-radius: 16px;
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+
+.btn-pause:active, .btn-stop:active { transform: scale(0.97); }
+
+/* ── SUMMARY SCREEN ── */
+#screen-summary {
+  padding: 0;
+}
+
+.sum-header {
+  padding: 52px 24px 24px;
+}
+
+.sum-badge {
+  display: inline-block;
+  background: rgba(232,255,71,0.1);
+  border: 1px solid rgba(232,255,71,0.3);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.sum-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.sum-subtitle {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.sum-big-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin: 0 16px 16px;
+}
+
+.sum-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.sum-stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sum-stat-unit { font-size: 10px; color: var(--muted); }
+.sum-stat-label { font-size: 8px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+
+/* Mood selector */
+.mood-section {
+  margin: 0 16px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.mood-title {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.mood-grid {
+  display: flex;
+  gap: 8px;
+}
+
+.mood-btn {
+  flex: 1;
+  padding: 10px 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  font-size: 18px;
+}
+
+.mood-btn:hover, .mood-btn.selected {
+  border-color: var(--accent);
+  background: rgba(232,255,71,0.08);
+}
+
+.mood-name { font-size: 8px; color: var(--muted); letter-spacing: 1px; margin-top: 4px; display: block; }
+
+/* Note input */
+.note-section {
+  margin: 0 16px 16px;
+}
+
+.note-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  resize: none;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.note-input:focus { border-color: var(--accent); }
+.note-input::placeholder { color: var(--muted2); }
+
+.sum-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 16px 32px;
+  margin-top: auto;
+}
+
+/* ── HISTORY SCREEN ── */
+#screen-history {
+  padding: 0;
+}
+
+.hist-header {
+  padding: 52px 24px 20px;
+}
+
+.hist-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.hist-sub {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.hist-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.hist-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.hist-item:hover { border-color: var(--muted2); }
+
+.hist-left {}
+.hist-date { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-bottom: 4px; }
+.hist-title-run { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+.hist-mood { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.hist-right { text-align: right; }
+.hist-dist { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: var(--accent); }
+.hist-dist-unit { font-size: 11px; color: var(--muted); }
+.hist-time-pace { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  line-height: 2;
+}
+
+/* ── MOTIVATION MESSAGES ── */
+.motivation-strip {
+  margin: 0 16px 16px;
+  background: var(--surface2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 16px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.screen.active > * {
+  animation: fadeUp 0.4s ease forwards;
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div class="screen active" id="screen-onboard">
+  <div class="ob-logo">RunTrack Lite</div>
+  <div class="ob-title">Run less.<br>Think less.<br>Move more.</div>
+  <div class="ob-sub">Pick your goal and start.<br>Everything else follows.</div>
+  <div class="goal-grid">
+    <div class="goal-btn" data-goal="3x" onclick="selectGoal(this)">
+      <div class="goal-icon">📅</div>
+      <div class="goal-name">Run 3x/week</div>
+    </div>
+    <div class="goal-btn" data-goal="5k" onclick="selectGoal(this)">
+      <div class="goal-icon">🎯</div>
+      <div class="goal-name">Improve 5K</div>
+    </div>
+    <div class="goal-btn" data-goal="10k" onclick="selectGoal(this)">
+      <div class="goal-icon">🏃</div>
+      <div class="goal-name">Improve 10K</div>
+    </div>
+    <div class="goal-btn" data-goal="endurance" onclick="selectGoal(this)">
+      <div class="goal-icon">💪</div>
+      <div class="goal-name">Endurance</div>
+    </div>
+    <div class="goal-btn" data-goal="fatloss" onclick="selectGoal(this)">
+      <div class="goal-icon">🔥</div>
+      <div class="goal-name">Fat Loss</div>
+    </div>
+    <div class="goal-btn" data-goal="active" onclick="selectGoal(this)">
+      <div class="goal-icon">✨</div>
+      <div class="goal-name">Stay Active</div>
+    </div>
+  </div>
+  <button class="btn-primary" id="ob-start-btn" disabled onclick="finishOnboard()">START RUNNING</button>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="screen-home">
+  <div class="home-header">
+    <div>
+      <div class="home-greeting" id="home-greeting">Ready to run.</div>
+      <div class="home-date" id="home-date"></div>
+    </div>
+    <div class="streak-badge">
+      <div class="streak-num" id="streak-num">0</div>
+      <span class="streak-label">STREAK</span>
+    </div>
+  </div>
+
+  <div class="suggestion-card">
+    <div class="sug-label">Today's run</div>
+    <div class="sug-title" id="sug-title">Easy 4 km</div>
+    <div class="sug-desc" id="sug-desc">Light pace — build the habit</div>
+  </div>
+
+  <div class="motivation-strip" id="motivation-strip">
+    "You didn't need motivation. You needed movement."
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-card-label">This week</div>
+      <div class="stat-card-val"><span id="week-km">0</span><span class="stat-card-unit">km</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Total runs</div>
+      <div class="stat-card-val" id="total-runs">0</div>
+    </div>
+  </div>
+
+  <div class="week-section">
+    <div class="week-header">
+      <div class="week-title">This week</div>
+      <div class="week-total" id="week-runs-count">0 runs</div>
+    </div>
+    <div class="week-bars" id="week-bars"></div>
+  </div>
+
+  <div class="start-wrap">
+    <button class="btn-start" onclick="startRun()">
+      <span class="run-icon">▶</span>
+      START RUN
+    </button>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="showHome()">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" onclick="showHistory()">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">History</span>
+    </button>
+  </div>
+</div>
+
+<!-- RUNNING -->
+<div class="screen" id="screen-run">
+  <div class="run-header">
+    <div class="run-status" id="run-status-txt">RUNNING</div>
+    <div class="run-pulse" id="run-pulse"></div>
+  </div>
+
+  <div class="run-time-wrap">
+    <div class="run-time" id="run-time">00:00</div>
+    <div class="run-time-label">ELAPSED TIME</div>
+  </div>
+
+  <div class="run-stats-grid">
+    <div class="run-stat">
+      <div class="run-stat-val" id="run-dist">0.00</div>
+      <div class="run-stat-unit">km</div>
+      <div class="run-stat-label">Distance</div>
+    </div>
+    <div class="run-stat">
+      <div class="run-stat-val" id="run-pace">--:--</div>
+      <div class="run-stat-unit">min/km</div>
+      <div class="run-stat-label">Pace</div>
+    </div>
+    <div class="run-stat">
+      <div class="run-stat-val" id="run-avg-pace">--:--</div>
+      <div class="run-stat-unit">min/km</div>
+      <div class="run-stat-label">Avg Pace</div>
+    </div>
+    <div class="run-stat">
+      <div class="run-stat-val" id="run-calories">0</div>
+      <div class="run-stat-unit">kcal</div>
+      <div class="run-stat-label">Calories</div>
+    </div>
+  </div>
+
+  <div class="run-map">
+    <svg class="map-path" id="map-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
+      <polyline id="route-line" points="" fill="none" stroke="#e8ff47" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+    </svg>
+    <div class="map-label" id="map-label">GPS tracking active</div>
+  </div>
+
+  <div class="run-controls">
+    <button class="btn-pause" id="pause-btn" onclick="togglePause()">PAUSE</button>
+    <button class="btn-stop" onclick="stopRun()">FINISH</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="screen" id="screen-summary">
+  <div class="sum-header">
+    <div class="sum-badge" id="sum-badge">RUN COMPLETE</div>
+    <div class="sum-title" id="sum-title">Great work.</div>
+    <div class="sum-subtitle" id="sum-subtitle">Here's how you did</div>
+  </div>
+
+  <div class="sum-big-stats">
+    <div class="sum-stat">
+      <div class="sum-stat-val" id="sum-dist">0.00</div>
+      <div class="sum-stat-unit">km</div>
+      <div class="sum-stat-label">Distance</div>
+    </div>
+    <div class="sum-stat">
+      <div class="sum-stat-val" id="sum-time">0:00</div>
+      <div class="sum-stat-unit">min</div>
+      <div class="sum-stat-label">Time</div>
+    </div>
+    <div class="sum-stat">
+      <div class="sum-stat-val" id="sum-pace">--:--</div>
+      <div class="sum-stat-unit">min/km</div>
+      <div class="sum-stat-label">Avg Pace</div>
+    </div>
+  </div>
+
+  <div class="mood-section">
+    <div class="mood-title">How did it feel?</div>
+    <div class="mood-grid">
+      <div class="mood-btn" data-mood="easy" onclick="selectMood(this)">😌<span class="mood-name">Easy</span></div>
+      <div class="mood-btn" data-mood="good" onclick="selectMood(this)">💪<span class="mood-name">Good</span></div>
+      <div class="mood-btn" data-mood="hard" onclick="selectMood(this)">😤<span class="mood-name">Hard</span></div>
+      <div class="mood-btn" data-mood="strong" onclick="selectMood(this)">🔥<span class="mood-name">Strong</span></div>
+      <div class="mood-btn" data-mood="terrible" onclick="selectMood(this)">💀<span class="mood-name">Rough</span></div>
+    </div>
+  </div>
+
+  <div class="note-section">
+    <textarea class="note-input" id="run-note" rows="2" placeholder="Add a note... hot weather, legs heavy, great pace..."></textarea>
+  </div>
+
+  <div class="sum-actions">
+    <button class="btn-primary" onclick="saveRun()">SAVE RUN</button>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="screen" id="screen-history">
+  <div class="hist-header">
+    <div class="hist-title">Your runs.</div>
+    <div class="hist-sub" id="hist-sub">Loading history...</div>
+  </div>
+  <div class="hist-list" id="hist-list"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="showHome()">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn active" onclick="showHistory()">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">History</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────────
+let state = {
+  goal: null,
+  runs: [],
+  streak: 0,
+  currentRun: null
+};
+
+let runTimer = null;
+let runSeconds = 0;
+let paused = false;
+let gpsPositions = [];
+let watchId = null;
+let selectedMood = null;
+let routePoints = [];
+
+const MOTIVATIONS = [
+  '"You didn\'t need motivation. You needed movement."',
+  '"Consistency beats one perfect run."',
+  '"Another brick in the wall."',
+  '"You kept your promise today."',
+  '"Most people are still on the couch."',
+  '"Progress is quiet. Keep going."',
+  '"Show up. That\'s the whole strategy."',
+  '"You are becoming more reliable."',
+  '"The run you almost skipped counts double."',
+  '"Discipline is freedom."'
+];
+
+const SUGGESTIONS = {
+  '3x':        [['Easy 4 km','Light pace — build the habit'],['Recovery jog 20 min','Keep it easy, stay consistent'],['5 km steady','Comfortable effort, find your rhythm']],
+  '5k':        [['Intervals: 5×2 min','Hard effort, 90s rest between'],['Easy 3 km','Recovery day — slow down'],['5 km tempo','Push your pace, feel the effort']],
+  '10k':       [['Long easy run 8 km','Slow pace, build endurance'],['6 km steady','Moderate effort throughout'],['Intervals: 6×3 min','Build speed and power']],
+  'endurance': [['Long easy run 10 km','Slow and steady wins this one'],['Easy 6 km','Active recovery — keep moving'],['8 km progressive','Start slow, finish strong']],
+  'fatloss':   [['Easy 5 km','Fat burn zone — keep it comfortable'],['30 min easy jog','Time on feet is what matters'],['Intervals: 8×1 min','Boost metabolism, short and sharp']],
+  'active':    [['Easy 3 km','Just move — that\'s enough today'],['20 min easy jog','Light and breezy'],['4 km walk/run','Mix it up, enjoy the outdoors']]
+};
+
+// ── STORAGE ──────────────────────────────────────────────────────
+function save() {
+  try { localStorage.setItem('runtrack', JSON.stringify(state)); } catch(e) {}
+}
+
+function load() {
+  try {
+    const d = localStorage.getItem('runtrack');
+    if (d) state = { ...state, ...JSON.parse(d) };
+  } catch(e) {}
+}
+
+// ── ONBOARDING ───────────────────────────────────────────────────
+function selectGoal(el) {
+  document.querySelectorAll('.goal-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.goal = el.dataset.goal;
+  document.getElementById('ob-start-btn').disabled = false;
+}
+
+function finishOnboard() {
+  save();
+  showScreen('screen-home');
+  updateHome();
+}
+
+// ── SCREENS ──────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showHome() { showScreen('screen-home'); updateHome(); }
+function showHistory() { showScreen('screen-history'); updateHistory(); }
+
+// ── HOME ─────────────────────────────────────────────────────────
+function updateHome() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('home-date').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.';
+  document.getElementById('home-greeting').textContent = greeting;
+
+  // Streak
+  const streak = calcStreak();
+  document.getElementById('streak-num').textContent = streak;
+
+  // Week stats
+  const weekRuns = getThisWeekRuns();
+  const weekKm = weekRuns.reduce((a, r) => a + r.distance, 0);
+  document.getElementById('week-km').textContent = weekKm.toFixed(1);
+  document.getElementById('total-runs').textContent = state.runs.length;
+  document.getElementById('week-runs-count').textContent = weekRuns.length + ' run' + (weekRuns.length !== 1 ? 's' : '');
+
+  // Motivation
+  const mot = MOTIVATIONS[Math.floor(Math.random() * MOTIVATIONS.length)];
+  document.getElementById('motivation-strip').textContent = mot;
+
+  // Suggestion
+  const goal = state.goal || 'active';
+  const sugs = SUGGESTIONS[goal];
+  const sug = sugs[Math.floor(Math.random() * sugs.length)];
+  document.getElementById('sug-title').textContent = sug[0];
+  document.getElementById('sug-desc').textContent = sug[1];
+
+  // Week bars
+  drawWeekBars(weekRuns);
+}
+
+function drawWeekBars(weekRuns) {
+  const wrap = document.getElementById('week-bars');
+  wrap.innerHTML = '';
+  const dayLabels = ['M','T','W','T','F','S','S'];
+  const today = new Date().getDay();
+  const todayIdx = today === 0 ? 6 : today - 1;
+  const maxKm = Math.max(...weekRuns.map(r => r.distance), 3);
+
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement('div');
+    d.className = 'day-bar-wrap';
+    const runsOnDay = weekRuns.filter(r => {
+      const d2 = new Date(r.date);
+      const di = d2.getDay() === 0 ? 6 : d2.getDay() - 1;
+      return di === i;
+    });
+    const km = runsOnDay.reduce((a, r) => a + r.distance, 0);
+    const h = km > 0 ? Math.max(8, (km / maxKm) * 52) : 3;
+    const bar = document.createElement('div');
+    bar.className = 'day-bar' + (km > 0 ? ' has-run' : '') + (i === todayIdx ? ' today' : '');
+    bar.style.height = h + 'px';
+    const label = document.createElement('div');
+    label.className = 'day-label';
+    label.textContent = dayLabels[i];
+    d.appendChild(bar); d.appendChild(label);
+    wrap.appendChild(d);
+  }
+}
+
+function getThisWeekRuns() {
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  const day = now.getDay();
+  const diff = day === 0 ? 6 : day - 1;
+  startOfWeek.setDate(now.getDate() - diff);
+  startOfWeek.setHours(0,0,0,0);
+  return state.runs.filter(r => new Date(r.date) >= startOfWeek);
+}
+
+function calcStreak() {
+  if (state.runs.length === 0) return 0;
+  const sorted = [...state.runs].sort((a,b) => new Date(b.date) - new Date(a.date));
+  let streak = 0;
+  let current = new Date(); current.setHours(0,0,0,0);
+  let prev = null;
+  for (const run of sorted) {
+    const d = new Date(run.date); d.setHours(0,0,0,0);
+    const getWeek = dt => {
+      const tmp = new Date(dt); tmp.setHours(0,0,0,0);
+      const day = tmp.getDay() === 0 ? 6 : tmp.getDay() - 1;
+      tmp.setDate(tmp.getDate() - day);
+      return tmp.toDateString();
+    };
+    const w = getWeek(d);
+    if (prev === null || prev !== w) {
+      if (prev === null) { streak = 1; prev = w; }
+      else {
+        const prevDate = new Date(d); prevDate.setDate(prevDate.getDate() + 7);
+        if (getWeek(prevDate) === prev) { streak++; prev = w; }
+        else break;
+      }
+    }
+  }
+  return streak;
+}
+
+// ── RUN ───────────────────────────────────────────────────────────
+function startRun() {
+  state.currentRun = { startTime: Date.now(), distance: 0, positions: [] };
+  runSeconds = 0; paused = false; gpsPositions = []; routePoints = [];
+  document.getElementById('route-line').setAttribute('points', '');
+  document.getElementById('map-label').style.display = 'flex';
+  showScreen('screen-run');
+  runTimer = setInterval(tickRun, 1000);
+  startGPS();
+}
+
+function tickRun() {
+  if (paused) return;
+  runSeconds++;
+  updateRunDisplay();
+}
+
+function updateRunDisplay() {
+  document.getElementById('run-time').textContent = formatTime(runSeconds);
+  const dist = state.currentRun.distance;
+  document.getElementById('run-dist').textContent = dist.toFixed(2);
+  if (runSeconds > 0 && dist > 0) {
+    const paceSecPerKm = runSeconds / dist;
+    document.getElementById('run-pace').textContent = formatPace(paceSecPerKm);
+    document.getElementById('run-avg-pace').textContent = formatPace(paceSecPerKm);
+  }
+  const cal = Math.round(dist * 60);
+  document.getElementById('run-calories').textContent = cal;
+}
+
+function startGPS() {
+  if (!navigator.geolocation) return;
+  watchId = navigator.geolocation.watchPosition(pos => {
+    const { latitude: lat, longitude: lng } = pos.coords;
+    if (paused) return;
+    if (gpsPositions.length > 0) {
+      const prev = gpsPositions[gpsPositions.length - 1];
+      const d = haversine(prev.lat, prev.lng, lat, lng);
+      if (d > 0.003) {
+        state.currentRun.distance += d;
+        document.getElementById('map-label').style.display = 'none';
+        updateRouteLine(lat, lng);
+      }
+    }
+    gpsPositions.push({ lat, lng });
+  }, null, { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 });
+}
+
+function updateRouteLine(lat, lng) {
+  if (gpsPositions.length < 2) return;
+  const lats = gpsPositions.map(p => p.lat);
+  const lngs = gpsPositions.map(p => p.lng);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const points = gpsPositions.map(p => {
+    const x = maxLng === minLng ? 200 : ((p.lng - minLng) / (maxLng - minLng)) * 380 + 10;
+    const y = maxLat === minLat ? 60 : ((maxLat - p.lat) / (maxLat - minLat)) * 100 + 10;
+    return `${x},${y}`;
+  }).join(' ');
+  document.getElementById('route-line').setAttribute('points', points);
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2-lat1) * Math.PI/180;
+  const dLon = (lon2-lon1) * Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function togglePause() {
+  paused = !paused;
+  const btn = document.getElementById('pause-btn');
+  const pulse = document.getElementById('run-pulse');
+  const status = document.getElementById('run-status-txt');
+  btn.textContent = paused ? 'RESUME' : 'PAUSE';
+  pulse.style.animationPlayState = paused ? 'paused' : 'running';
+  status.textContent = paused ? 'PAUSED' : 'RUNNING';
+}
+
+function stopRun() {
+  clearInterval(runTimer);
+  if (watchId) navigator.geolocation.clearWatch(watchId);
+  paused = false;
+  showSummary();
+}
+
+function showSummary() {
+  const dist = state.currentRun.distance;
+  const time = runSeconds;
+  showScreen('screen-summary');
+  document.getElementById('sum-dist').textContent = dist.toFixed(2);
+  document.getElementById('sum-time').textContent = Math.floor(time/60) + ':' + String(time%60).padStart(2,'0');
+  const pace = dist > 0 ? time/dist : 0;
+  document.getElementById('sum-pace').textContent = pace > 0 ? formatPace(pace) : '--:--';
+
+  // Smart message
+  const weekRuns = getThisWeekRuns();
+  let msg = 'Great work.';
+  let sub = 'Every run counts.';
+  if (dist > 10) { msg = 'Beast mode.'; sub = 'That\'s a serious distance.'; }
+  else if (dist > 5) { msg = 'Solid run.'; sub = 'You pushed through.'; }
+  else if (weekRuns.length >= 3) { msg = 'Consistent.'; sub = `That\'s run #${weekRuns.length} this week.`; }
+  else if (state.runs.length === 0) { msg = 'First run done.'; sub = 'The hardest one is always the first.'; }
+
+  document.getElementById('sum-title').textContent = msg;
+  document.getElementById('sum-subtitle').textContent = sub;
+  document.getElementById('sum-badge').textContent = `RUN #${state.runs.length + 1}`;
+  selectedMood = null;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('run-note').value = '';
+}
+
+function selectMood(el) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMood = el.dataset.mood;
+}
+
+function saveRun() {
+  const run = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    distance: state.currentRun.distance,
+    duration: runSeconds,
+    pace: runSeconds > 0 && state.currentRun.distance > 0 ? runSeconds / state.currentRun.distance : 0,
+    mood: selectedMood,
+    note: document.getElementById('run-note').value,
+    calories: Math.round(state.currentRun.distance * 60)
+  };
+  state.runs.unshift(run);
+  save();
+  showHome();
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────
+function updateHistory() {
+  const list = document.getElementById('hist-list');
+  const sub = document.getElementById('hist-sub');
+  sub.textContent = `${state.runs.length} run${state.runs.length !== 1 ? 's' : ''} logged`;
+  if (state.runs.length === 0) {
+    list.innerHTML = '<div class="empty-state">No runs yet.<br>Start your first run<br>and it will appear here.</div>';
+    return;
+  }
+  const moodEmoji = { easy:'😌', good:'💪', hard:'😤', strong:'🔥', terrible:'💀' };
+  list.innerHTML = state.runs.map(r => {
+    const d = new Date(r.date);
+    const dateStr = d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+    const moodStr = r.mood ? moodEmoji[r.mood] + ' ' + r.mood : '';
+    const noteStr = r.note ? ` · ${r.note}` : '';
+    return `
+      <div class="hist-item">
+        <div class="hist-left">
+          <div class="hist-date">${dateStr}</div>
+          <div class="hist-title-run">Run #${state.runs.indexOf(r)+1}</div>
+          <div class="hist-mood">${moodStr}${noteStr}</div>
+        </div>
+        <div class="hist-right">
+          <div><span class="hist-dist">${r.distance.toFixed(2)}</span><span class="hist-dist-unit"> km</span></div>
+          <div class="hist-time-pace">${formatTime(r.duration)} · ${r.pace > 0 ? formatPace(r.pace) + '/km' : '--'}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────
+function formatTime(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+
+function formatPace(secPerKm) {
+  const m = Math.floor(secPerKm/60), s = Math.round(secPerKm%60);
+  return m + ':' + String(s).padStart(2,'0');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+load();
+if (state.goal) {
+  showScreen('screen-home');
+  updateHome();
+} else {
+  showScreen('screen-onboard');
+}
+</script>
+</body>
+</html>
